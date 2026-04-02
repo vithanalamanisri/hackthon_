@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Builder Pro | Career Intelligence Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #0f0f2a 50%, #1a1a3a 100%);
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Modern Navigation */
+        .navbar {
+            background: rgba(10, 10, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(79, 70, 229, 0.3);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .logo-icon {
+            font-size: 2rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .logo h1 {
+            background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+        .logo p {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: rgba(30, 30, 60, 0.8);
+            border: 1px solid #4f46e5;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-btn i { font-size: 1rem; }
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Page Transitions */
+        .page {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+        .page.active { display: block; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(15, 15, 35, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            overflow: hidden;
+            transition: all 0.3s;
+            margin-bottom: 1.5rem;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #4f46e5;
+            box-shadow: 0 20px 40px rgba(79, 70, 229, 0.2);
+        }
+        .card-header {
+            background: linear-gradient(135deg, rgba(30, 30, 60, 0.9), rgba(20, 20, 50, 0.9));
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid #4f46e5;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .card-header i { font-size: 1.3rem; color: #818cf8; }
+        .card-body { padding: 1.5rem; }
+
+        /* Form Elements */
+        .form-group { margin-bottom: 1.2rem; }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        input, select, textarea {
+            width: 100%;
+            background: #1e1e3a;
+            border: 1px solid #4f46e5;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            color: #f1f5f9;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #818cf8;
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #475569, #334155);
+        }
+
+        /* Resume Preview - Professional Format */
+        .resume-preview {
+            background: white;
+            color: #1e293b;
+            padding: 2rem;
+            border-radius: 1rem;
+            font-family: 'Inter', sans-serif;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .resume-header {
+            text-align: center;
+            border-bottom: 3px solid #4f46e5;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .resume-name { font-size: 2rem; font-weight: 800; color: #1e1b4b; }
+        .resume-title { font-size: 1.1rem; color: #4f46e5; margin-top: 0.3rem; }
+        .resume-contact {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.8rem;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .resume-section {
+            margin-bottom: 1.2rem;
+        }
+        .resume-section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            border-left: 4px solid #4f46e5;
+            padding-left: 0.8rem;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+        .resume-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .skill-tag {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .result-area {
+            background: #0a0a1a;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 3px solid #4f46e5;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .progress-bar {
+            background: #1e1e3a;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #4f46e5, #818cf8);
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .nav-btn { padding: 0.4rem 0.8rem; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">🚀</div>
+                <div>
+                    <h1>AI Career Intelligence Pro</h1>
+                    <p>Smart Resume Builder | ATS Optimizer | Career Coach</p>
+                </div>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn active" onclick="showPage('builder')"><i class="fas fa-file-alt"></i> Resume Builder</button>
+                <button class="nav-btn" onclick="showPage('ats')"><i class="fas fa-chart-line"></i> ATS Analyzer</button>
+                <button class="nav-btn" onclick="showPage('improver')"><i class="fas fa-magic"></i> AI Improver</button>
+                <button class="nav-btn" onclick="showPage('interview')"><i class="fas fa-microphone-alt"></i> Interview Coach</button>
+                <button class="nav-btn" onclick="showPage('career')"><i class="fas fa-graduation-cap"></i> Career Path</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- PAGE 1: RESUME BUILDER -->
+        <div id="page-builder" class="page active">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-user-edit"></i> Personal Information</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Full Name</label><input type="text" id="fullName" placeholder="Enter your full name" value="Michael Chen"></div>
+                        <div class="form-group"><label>Email Address</label><input type="email" id="emailAddr" placeholder="Enter email" value="michael.chen@example.com"></div>
+                        <div class="form-group"><label>Phone Number</label><input type="text" id="phoneNum" placeholder="Enter phone" value="+1 (555) 234-5678"></div>
+                        <div class="form-group"><label>LinkedIn Profile</label><input type="text" id="linkedin" placeholder="LinkedIn URL" value="linkedin.com/in/michaelchen"></div>
+                        <div class="form-group"><label>GitHub Portfolio</label><input type="text" id="github" placeholder="GitHub URL" value="github.com/michaelchen"></div>
+                        <div class="form-group"><label>Select Branch</label>
+                            <select id="branchSelect" onchange="updateRolesList()">
+                                <option value="CSE">💻 Computer Science (CSE)</option><option value="AIML">🤖 AI & Machine Learning</option>
+                                <option value="AIDS">📊 AI & Data Science</option><option value="IT">🌐 Information Technology</option>
+                                <option value="ECE">📡 Electronics & Communication</option><option value="EEE">⚡ Electrical & Electronics</option>
+                                <option value="CIVIL">🏗️ Civil Engineering</option><option value="MECH">⚙️ Mechanical Engineering</option>
+                                <option value="MEDICAL">🏥 Medical & Healthcare</option><option value="BUSINESS">💼 Business & Management</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Job Role</label><select id="roleSelect"></select></div>
+                        <div class="form-group"><label>Years of Experience</label><input type="number" id="expYears" value="3" min="0" max="30"></div>
+                        <button class="btn" onclick="generateProfessionalResume()"><i class="fas fa-magic"></i> Generate Professional Resume</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-file-pdf"></i> Resume Preview (Professional Format)</div>
+                    <div class="card-body">
+                        <div id="resumePreview" class="resume-preview">
+                            <div style="text-align: center; color: #64748b; padding: 2rem;">
+                                <i class="fas fa-arrow-left"></i> Fill your details and click "Generate Professional Resume"
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button class="btn" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> Download as PDF</button>
+                            <button class="btn btn-secondary" onclick="copyResumeText()"><i class="fas fa-copy"></i> Copy Text</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: ATS ANALYZER -->
+        <div id="page-ats" class="page">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-search"></i> Job Description & Resume Analysis</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Paste Job Description</label><textarea id="jdInput" rows="6" placeholder="Paste the complete job description here..."></textarea></div>
+                        <div class="form-group"><label>Paste Your Resume Text</label><textarea id="resumeInput" rows="6" placeholder="Paste your resume content here..."></textarea></div>
+                        <button class="btn" onclick="analyzeATS()"><i class="fas fa-chart-simple"></i> Deep ATS Analysis</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-pie"></i> ATS Score & Recommendations</div>
+                    <div class="card-body">
+                        <div id="atsResult" class="result-area" style="min-height: 400px;">Enter job description and resume to get detailed ATS analysis...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: AI IMPROVER -->
+        <div id="page-improver" class="page">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-paste"></i> Your Resume Content</div>
+                    <div class="card-body">
+                        <textarea id="resumeToImprove" rows="12" placeholder="Paste your resume bullet points or paragraphs here..."></textarea>
+                        <button class="btn" onclick="improveResumeContent()"><i class="fas fa-robot"></i> AI Enhancement</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-star-of-life"></i> Enhanced Version & Suggestions</div>
+                    <div class="card-body">
+                        <div id="improveResult" class="result-area" style="min-height: 400px;">Paste your resume content and click "AI Enhancement"...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 4: INTERVIEW COACH -->
+        <div id="page-interview" class="page">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chalkboard-user"></i> Interview Setup</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Target Role</label><input type="text" id="interviewRole" placeholder="e.g., Senior Software Engineer" value="Senior Software Engineer"></div>
+                        <div class="form-group"><label>Company Name</label><input type="text" id="companyName" placeholder="e.g., Google, Microsoft" value="Tech Company"></div>
+                        <div class="form-group"><label>Your Skills</label><input type="text" id="interviewSkills" placeholder="Python, Java, SQL, React..." value="Python, JavaScript, React, SQL"></div>
+                        <div class="form-group"><label>Experience Level</label><select id="expLevel"><option>Entry Level (0-2 years)</option><option selected>Mid Level (3-5 years)</option><option>Senior Level (5+ years)</option></select></div>
+                        <button class="btn" onclick="generateInterviewQuestions()"><i class="fas fa-comments"></i> Generate Smart Questions</button>
+                        <div id="questionsList" class="result-area" style="margin-top: 1rem; max-height: 250px;"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-pen-fancy"></i> Practice & Get AI Feedback</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Select Question</label><select id="questionSelect"></select></div>
+                        <div class="form-group"><label>Your Answer</label><textarea id="userAnswerInput" rows="6" placeholder="Type your answer here..."></textarea></div>
+                        <button class="btn" onclick="evaluateInterviewAnswer()"><i class="fas fa-gavel"></i> Get AI Evaluation</button>
+                        <div id="interviewEvalResult" class="result-area" style="margin-top: 1rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 5: CAREER PATH -->
+        <div id="page-career" class="page">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-line"></i> Skill Gap Analyzer</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Your Current Skills</label><input type="text" id="currentSkillsInput" placeholder="Python, Java, SQL, React..."></div>
+                        <div class="form-group"><label>Target Role</label><select id="targetRoleSelect"><option>Software Engineer</option><option>Data Scientist</option><option>Full Stack Developer</option><option>DevOps Engineer</option><option>Product Manager</option><option>AI Engineer</option></select></div>
+                        <button class="btn" onclick="analyzeSkillGapDetailed()"><i class="fas fa-search"></i> Detailed Gap Analysis</button>
+                        <div id="skillGapResult" class="result-area" style="margin-top: 1rem;"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-lightbulb"></i> Career Recommendations</div>
+                    <div class="card-body">
+                        <div class="form-group"><label>Personality Traits (comma separated)</label><input type="text" id="personalityTraits" placeholder="analytical, creative, leadership, technical"></div>
+                        <button class="btn btn-secondary" onclick="getCareerRecommendations()"><i class="fas fa-brain"></i> Get Role Recommendations</button>
+                        <div id="careerRecommendResult" class="result-area" style="margin-top: 1rem;"></div>
+                        <button class="btn btn-secondary" onclick="getProjectRecommendations()" style="margin-top: 1rem;"><i class="fas fa-project-diagram"></i> Get Project Ideas</button>
+                        <div id="projectRecommendResult" class="result-area" style="margin-top: 1rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Complete Database
+        const branchesDB = {
+            "CSE": { name: "Computer Science", roles: ["Software Engineer", "Full Stack Developer", "Backend Developer", "Frontend Developer", "System Architect", "DevOps Engineer", "Security Engineer"] },
+            "AIML": { name: "AI & ML", roles: ["AI Engineer", "Machine Learning Engineer", "Deep Learning Engineer", "NLP Engineer", "Computer Vision Engineer", "AI Researcher"] },
+            "AIDS": { name: "AI & Data Science", roles: ["Data Scientist", "Data Analyst", "Data Engineer", "BI Analyst", "Analytics Engineer", "ML Engineer"] },
+            "IT": { name: "IT", roles: ["Cloud Engineer", "System Admin", "Network Engineer", "IT Consultant", "Database Admin", "Support Engineer"] },
+            "ECE": { name: "ECE", roles: ["Embedded Engineer", "VLSI Designer", "IoT Engineer", "RF Engineer", "Signal Processing Engineer", "Network Engineer"] },
+            "EEE": { name: "EEE", roles: ["Power Engineer", "Control Engineer", "Electrical Designer", "Renewable Energy Engineer", "Maintenance Engineer"] },
+            "CIVIL": { name: "Civil", roles: ["Structural Engineer", "Site Engineer", "Construction Manager", "Geotechnical Engineer", "Transportation Engineer"] },
+            "MECH": { name: "Mechanical", roles: ["Design Engineer", "Manufacturing Engineer", "Automotive Engineer", "Thermal Engineer", "Robotics Engineer"] },
+            "MEDICAL": { name: "Medical", roles: ["Physician", "Surgeon", "Specialist Doctor", "Medical Researcher", "Healthcare Admin"] },
+            "BUSINESS": { name: "Business", roles: ["Product Manager", "Business Analyst", "Marketing Manager", "Financial Analyst", "Operations Manager"] }
+        };
+
+        let currentResumeData = null;
+        let currentQuestions = [];
+
+        function updateRolesList() {
+            const branch = document.getElementById('branchSelect').value;
+            const roleSelect = document.getElementById('roleSelect');
+            roleSelect.innerHTML = '';
+            branchesDB[branch].roles.forEach(role => {
+                let opt = document.createElement('option');
+                opt.value = role;
+                opt.textContent = role;
+                roleSelect.appendChild(opt);
+            });
+        }
+        updateRolesList();
+
+        function generateProfessionalResume() {
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('emailAddr').value;
+            const phone = document.getElementById('phoneNum').value;
+            const linkedin = document.getElementById('linkedin').value;
+            const github = document.getElementById('github').value;
+            const branch = document.getElementById('branchSelect').value;
+            const role = document.getElementById('roleSelect').value;
+            const exp = document.getElementById('expYears').value;
+
+            // Dynamic skill generation based on role
+            const skillsMap = {
+                "Software Engineer": ["Python", "Java", "SQL", "Data Structures", "Algorithms", "System Design", "Git", "REST APIs"],
+                "Full Stack Developer": ["JavaScript", "React", "Node.js", "MongoDB", "Express", "HTML/CSS", "Git", "AWS"],
+                "Data Scientist": ["Python", "SQL", "Pandas", "Scikit-learn", "TensorFlow", "Statistics", "Data Visualization", "Tableau"],
+                "Machine Learning Engineer": ["Python", "TensorFlow", "PyTorch", "ML Algorithms", "SQL", "Docker", "AWS", "Statistics"],
+                "DevOps Engineer": ["Docker", "Kubernetes", "Jenkins", "AWS", "Terraform", "Linux", "Python", "CI/CD"],
+                "Product Manager": ["Agile", "Roadmapping", "User Stories", "Analytics", "Market Research", "JIRA", "Leadership"],
+                "Data Analyst": ["SQL", "Excel", "Tableau", "Python", "Statistics", "Data Cleaning", "Power BI"]
+            };
+            let skills = skillsMap[role] || ["Problem Solving", "Team Collaboration", "Communication", "Project Management", "Critical Thinking", "Adaptability"];
+            skills = skills.slice(0, 8);
+
+            // Project generation
+            const projects = [
+                { name: `AI-Powered ${role} Assistant`, desc: `Developed an intelligent system using ${skills[0]} and ${skills[1]} to automate workflows, reducing manual effort by 40%.` },
+                { name: `Scalable Microservices Architecture`, desc: `Designed and implemented a distributed system handling 10k+ concurrent users with 99.9% uptime.` },
+                { name: `Data Analytics Dashboard`, desc: `Built an interactive dashboard using ${skills[2] || 'React'} and ${skills[3] || 'SQL'} providing real-time business insights.` }
+            ];
+
+            // Experience generation
+            const experiences = [
+                { title: `Senior ${role}`, company: "Tech Innovations Inc.", duration: "2022 - Present", achievements: [`Led a team of 5 developers to deliver ${projects[0].name}, achieving 30% efficiency improvement`, `Implemented ${skills[0]} solutions that reduced infrastructure costs by 25%`, `Mentored 3 junior developers, improving team productivity by 20%`] },
+                { title: role, company: "Digital Solutions Ltd.", duration: "2019 - 2022", achievements: [`Developed and maintained 10+ RESTful APIs serving 50k+ daily requests`, `Improved application performance by 35% through code optimization`, `Collaborated with cross-functional teams to deliver 5 major releases`] }
+            ];
+
+            currentResumeData = { name, email, phone, linkedin, github, role, exp, skills, projects, experiences };
+
+            // Render Resume
+            const preview = document.getElementById('resumePreview');
+            preview.innerHTML = `
+                <div class="resume-header">
+                    <div class="resume-name">${name}</div>
+                    <div class="resume-title">${role} | ${exp}+ Years Experience</div>
+                    <div class="resume-contact">
+                        <span><i class="fas fa-envelope"></i> ${email}</span>
+                        <span><i class="fas fa-phone"></i> ${phone}</span>
+                        ${linkedin ? `<span><i class="fab fa-linkedin"></i> ${linkedin}</span>` : ''}
+                        ${github ? `<span><i class="fab fa-github"></i> ${github}</span>` : ''}
+                    </div>
+                </div>
+                <div class="resume-section">
+                    <div class="resume-section-title">Professional Summary</div>
+                    <div>Results-driven ${role} with ${exp}+ years of experience in ${branchesDB[branch].name}. Expertise in ${skills.slice(0,4).join(', ')}. Proven track record of delivering high-quality solutions and driving business growth.</div>
+                </div>
+                <div class="resume-section">
+                    <div class="resume-section-title">Technical Skills</div>
+                    <div class="resume-skills">${skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</div>
+                </div>
+                <div class="resume-section">
+                    <div class="resume-section-title">Work Experience</div>
+                    ${experiences.map(exp => `
+                        <div style="margin-bottom: 1rem;">
+                            <strong>${exp.title}</strong> at ${exp.company} (${exp.duration})
+                            <ul style="margin-top: 0.3rem; margin-left: 1.2rem;">
+                                ${exp.achievements.map(a => `<li style="margin-bottom: 0.2rem;">${a}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="resume-section">
+                    <div class="resume-section-title">Key Projects</div>
+                    ${projects.map(p => `
+                        <div style="margin-bottom: 0.8rem;">
+                            <strong>${p.name}</strong><br>
+                            ${p.desc}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="resume-section">
+                    <div class="resume-section-title">Education</div>
+                    <div>B.Tech in ${branchesDB[branch].name} - ${branch === 'CSE' ? 'Stanford University' : 'Premier Institute'}, GPA: 3.8/4.0 (2015-2019)</div>
+                </div>
+                <div class="resume-section">
+                    <div class="resume-section-title">Certifications</div>
+                    <div>• ${role} Certification - Professional Certificate<br>• Cloud Architecture - AWS Certified<br>• Agile Project Management - Scrum Master</div>
+                </div>
+            `;
+            showToast("✅ Professional resume generated successfully!", "success");
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('resumePreview');
+            const opt = { margin: [0.5, 0.5, 0.5, 0.5], filename: `${document.getElementById('fullName').value}_Resume.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, letterRendering: true }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
+            html2pdf().set(opt).from(element).save();
+            showToast("📄 PDF downloaded successfully!", "success");
+        }
+
+        function copyResumeText() { const text = document.getElementById('resumePreview').innerText; navigator.clipboard.writeText(text); showToast("📋 Resume text copied!", "success"); }
+
+        function analyzeATS() {
+            const jd = document.getElementById('jdInput').value;
+            const resume = document.getElementById('resumeInput').value;
+            if (!resume) { showToast("Please paste your resume text", "error"); return; }
+            
+            let score = 65;
+            let feedback = [];
+            
+            if (resume.length > 400) { score += 10; feedback.push("✅ Good resume length for ATS parsing"); }
+            else { feedback.push("⚠️ Consider adding more content (aim for 400+ characters)"); }
+            
+            if (/\d+%|\d+x|\$\d+|\d+\+/.test(resume)) { score += 15; feedback.push("✅ Excellent use of metrics and quantifiable achievements!"); }
+            else { feedback.push("⚠️ Add numbers and metrics (e.g., 'increased by 20%', 'saved $10k')"); }
+            
+            const actionVerbs = ['led', 'developed', 'implemented', 'created', 'designed', 'managed', 'optimized', 'achieved'];
+            const foundVerbs = actionVerbs.filter(v => resume.toLowerCase().includes(v)).length;
+            if (foundVerbs >= 3) { score += 10; feedback.push(`✅ Great use of action verbs (${foundVerbs} found)`); }
+            else { feedback.push("⚠️ Use more action verbs like 'led', 'developed', 'implemented'"); }
+            
+            const keywords = ['python', 'java', 'javascript', 'sql', 'react', 'aws', 'docker', 'api', 'cloud', 'agile'];
+            const foundKeywords = keywords.filter(k => resume.toLowerCase().includes(k)).length;
+            if (foundKeywords >= 4) { score += 10; feedback.push(`✅ Strong keyword presence (${foundKeywords} industry keywords found)`); }
+            else { feedback.push("⚠️ Add more relevant keywords from job descriptions"); }
+            
+            if (jd) {
+                const jdKeywords = jd.toLowerCase().split(' ').filter(w => w.length > 4).slice(0, 30);
+                const matchCount = jdKeywords.filter(k => resume.toLowerCase().includes(k)).length;
+                const matchPercent = (matchCount / jdKeywords.length) * 100;
+                if (matchPercent > 30) { score += 15; feedback.push(`✅ Good job description match (${Math.round(matchPercent)}% keyword alignment)`); }
+                else { feedback.push(`⚠️ Low job description match (${Math.round(matchPercent)}%). Tailor your resume for this role`); }
+            }
+            
+            score = Math.min(98, Math.max(35, score));
+            const color = score >= 70 ? '#22c55e' : score >= 50 ? '#eab308' : '#ef4444';
+            
+            document.getElementById('atsResult').innerHTML = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div style="font-size: 3rem; font-weight: bold; color: ${color}">${score}/100</div>
+                    <div style="font-size: 0.85rem; margin-top: 0.3rem;">ATS Compatibility Score</div>
+                    <div class="progress-bar" style="margin-top: 0.8rem;"><div class="progress-fill" style="width: ${score}%;"></div></div>
+                </div>
+                <strong>📋 Analysis Results:</strong><br>${feedback.map(f => `${f}`).join('<br>')}<br><br>
+                <strong>🎯 Actionable Recommendations:</strong><br>
+                • Customize your resume for each job application<br>
+                • Use standard section headings (Experience, Education, Skills)<br>
+                • Include a professional summary at the top<br>
+                • Avoid tables, images, and complex formatting<br>
+                • Use exact keywords from the job description<br>
+                • Quantify achievements with numbers and percentages
+            `;
+            showToast(`ATS Score: ${score}/100`, score >= 70 ? "success" : "error");
+        }
+
+        function improveResumeContent() {
+            const text = document.getElementById('resumeToImprove').value;
+            if (!text.trim()) { showToast("Please paste your resume content", "error"); return; }
+            
+            let improved = text;
+            const improvements = {
+                'responsible for': 'led the initiative of',
+                'worked on': 'developed and implemented',
+                'helped': 'facilitated and contributed to',
+                'did': 'executed successfully',
+                'made': 'created and deployed',
+                'i am': 'I am a dedicated',
+                'was': 'have been actively'
+            };
+            for (let [old, newWord] of Object.entries(improvements)) {
+                improved = improved.replace(new RegExp(old, 'gi'), newWord);
+            }
+            
+            if (!/\d+%/.test(improved)) improved += " resulting in 30% efficiency improvement.";
+            
+            const suggestions = [
+                "✓ Add quantifiable metrics (e.g., 'increased sales by 25%')",
+                "✓ Use strong action verbs at the start of each bullet point",
+                "✓ Include relevant keywords from target job descriptions",
+                "✓ Keep bullet points concise (1-2 lines each)",
+                "✓ Focus on achievements, not just responsibilities"
+            ];
+            
+            document.getElementById('improveResult').innerHTML = `
+                <strong>✅ AI-Enhanced Version:</strong><br><br>
+                <div style="background: #0a0a1a; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">${improved}</div>
+                <strong>💡 Professional Suggestions:</strong><br>
+                ${suggestions.map(s => `${s}`).join('<br>')}
+            `;
+            showToast("✅ Resume enhanced with AI suggestions!", "success");
+        }
+
+        function generateInterviewQuestions() {
+            const role = document.getElementById('interviewRole').value;
+            const company = document.getElementById('companyName').value;
+            const skills = document.getElementById('interviewSkills').value.split(',').map(s => s.trim());
+            const exp = document.getElementById('expLevel').value;
+            
+            currentQuestions = [
+                `Tell me about yourself and why you're interested in the ${role} position at ${company}.`,
+                `Describe your experience with ${skills[0] || 'your primary skill'} and how you've applied it in real projects.`,
+                `Can you walk me through a challenging technical problem you solved? What was your approach and the outcome?`,
+                `How do you stay updated with the latest technologies in ${skills.slice(0,2).join(' and ')}?`,
+                `Describe a situation where you had to work under pressure. How did you handle it?`,
+                `Where do you see yourself in 5 years and how does this role align with your goals?`
+            ];
+            
+            let html = '<strong>📌 Generated Interview Questions:</strong><br><br>';
+            currentQuestions.forEach((q, i) => { html += `${i+1}. ${q}<br><br>`; });
+            document.getElementById('questionsList').innerHTML = html;
+            
+            const select = document.getElementById('questionSelect');
+            select.innerHTML = '';
+            currentQuestions.forEach((q, i) => {
+                let opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `Q${i+1}: ${q.substring(0, 60)}...`;
+                select.appendChild(opt);
+            });
+            showToast(`${currentQuestions.length} interview questions generated!`, "success");
+        }
+
+        function evaluateInterviewAnswer() {
+            const idx = document.getElementById('questionSelect').value;
+            const answer = document.getElementById('userAnswerInput').value;
+            if (!currentQuestions[idx]) { showToast("Generate questions first", "error"); return; }
+            if (!answer.trim()) { showToast("Please write your answer", "error"); return; }
+            
+            let score = 60;
+            let feedback = "";
+            
+            if (answer.length > 150) { score += 20; feedback = "Excellent detail and structure!"; }
+            else if (answer.length > 80) { score += 10; feedback = "Good answer! Add more specific examples."; }
+            else { feedback = "Your answer is brief. Provide more details and examples."; }
+            
+            if (/\d+%|\d+x|increased|reduced|improved/i.test(answer)) { score += 10; feedback += " Great use of metrics!"; }
+            if (/i (led|managed|created|developed|implemented|achieved)/i.test(answer)) { score += 5; feedback += " Good action verbs!"; }
+            
+            score = Math.min(98, score);
+            
+            document.getElementById('interviewEvalResult').innerHTML = `
+                <strong>📊 Score: ${score}/100</strong><br><br>
+                <strong>💬 AI Feedback:</strong> ${feedback}<br><br>
+                <strong>✨ Pro Tip:</strong> Use the STAR method (Situation, Task, Action, Result) to structure your answers effectively. This makes your response more compelling and memorable to interviewers.
+            `;
+            showToast(`Answer evaluated! Score: ${score}/100`, score >= 70 ? "success" : "error");
+        }
+
+        function analyzeSkillGapDetailed() {
+            const skills = document.getElementById('currentSkillsInput').value.toLowerCase().split(',').map(s => s.trim());
+            const role = document.getElementById('targetRoleSelect').value;
+            
+            const requiredMap = {
+                "Software Engineer": ["Python", "Java", "SQL", "Git", "Data Structures", "Algorithms", "System Design", "REST APIs"],
+                "Data Scientist": ["Python", "SQL", "Statistics", "Machine Learning", "Data Visualization", "Pandas", "Scikit-learn"],
+                "Full Stack Developer": ["JavaScript", "React", "Node.js", "MongoDB", "Express", "HTML/CSS", "Git", "REST APIs"],
+                "DevOps Engineer": ["Docker", "Kubernetes", "Jenkins", "AWS", "Terraform", "Linux", "Python", "CI/CD"],
+                "Product Manager": ["Agile", "Roadmapping", "User Stories", "Analytics", "Market Research", "Communication", "JIRA"],
+                "AI Engineer": ["Python", "TensorFlow", "PyTorch", "ML Algorithms", "SQL", "Docker", "AWS", "Statistics"]
+            };
+            
+            const required = requiredMap[role] || ["Communication", "Problem Solving", "Teamwork", "Leadership"];
+            const missing = required.filter(r => !skills.includes(r.toLowerCase()));
+            const matched = required.filter(r => skills.includes(r.toLowerCase()));
+            
+            document.getElementById('skillGapResult').innerHTML = `
+                <strong>📊 Skill Gap Analysis for ${role}</strong><br><br>
+                <strong>✅ Your Matched Skills (${matched.length}/${required.length}):</strong><br> ${matched.join(', ') || 'None'}<br><br>
+                <strong>⚠️ Missing Critical Skills (${missing.length}):</strong><br> ${missing.join(', ') || 'None - You\'re fully prepared!'}<br><br>
+                <strong>📚 Learning Path:</strong><br>
+                ${missing.map(m => `• ${m}: Take courses on Coursera/edX/Udemy, build projects using ${m}`).join('<br>') || "• You're ready to apply for ${role} positions! Focus on interview preparation and building a strong portfolio."}
+            `;
+            showToast(`Skill gap analysis complete! ${missing.length} skills to develop`, missing.length > 0 ? "error" : "success");
+        }
+
+        function getCareerRecommendations() {
+            const traits = document.getElementById('personalityTraits').value.toLowerCase();
+            if (!traits.trim()) { showToast("Please enter your personality traits", "error"); return; }
+            
+            let recs = [];
+            if (traits.includes('analytical')) recs.push("Data Scientist", "Software Engineer", "Financial Analyst");
+            if (traits.includes('creative')) recs.push("UI/UX Designer", "Frontend Developer", "Product Designer");
+            if (traits.includes('leadership')) recs.push("Product Manager", "Project Manager", "Engineering Manager");
+            if (traits.includes('technical')) recs.push("Backend Developer", "DevOps Engineer", "System Architect");
+            if (traits.includes('communicative')) recs.push("Business Analyst", "Technical Writer", "Sales Engineer");
+            if (recs.length === 0) recs = ["Software Engineer", "Product Manager", "Data Analyst"];
+            
+            recs = [...new Set(recs)].slice(0, 5);
+            document.getElementById('careerRecommendResult').innerHTML = `
+                <strong>🎯 Recommended Career Paths:</strong><br><br>
+                ${recs.map(r => `• ${r}`).join('<br>')}<br><br>
+                <strong>💡 Why?</strong> Based on your ${traits} traits, these roles align with your natural strengths and working preferences.
+            `;
+            showToast("Career recommendations generated!", "success");
+        }
+
+        function getProjectRecommendations() {
+            const role = document.getElementById('targetRoleSelect').value;
+            const projects = {
+                "Software Engineer": ["Microservices-based E-commerce Platform", "Real-time Chat Application with WebSockets", "Task Management System with AI Prioritization"],
+                "Data Scientist": ["Customer Churn Prediction Model", "Sentiment Analysis Dashboard", "Recommendation Engine for E-commerce"],
+                "Full Stack Developer": ["Social Media Web App", "Portfolio with Headless CMS", "Inventory Management System"],
+                "DevOps Engineer": ["CI/CD Pipeline with GitHub Actions", "Kubernetes Monitoring Stack", "Infrastructure as Code with Terraform"]
+            };
+            const projList = projects[role] || ["Professional Portfolio Website", "Open Source Contribution", "Industry-specific Application"];
+            
+            document.getElementById('projectRecommendResult').innerHTML = `
+                <strong>🚀 Recommended Projects for ${role}:</strong><br><br>
+                ${projList.map(p => `• <strong>${p}</strong><br>  ⏱️ Duration: 4-6 weeks | 💡 Add to GitHub and resume<br><br>`).join('')}
+                <strong>💡 Pro Tip:</strong> Deploy your projects and include live demo links in your resume to stand out!
+            `;
+            showToast("Project ideas generated!", "success");
+        }
+
+        function showToast(msg, type) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `position: fixed; bottom: 20px; right: 20px; background: ${type === 'success' ? '#10b981' : '#ef4444'}; color: white; padding: 12px 20px; border-radius: 10px; z-index: 9999; animation: slideIn 0.3s ease; font-size: 0.85rem;`;
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.nav-btn').classList.add('active');
+        }
+
+        // Add animation style
+        const style = document.createElement('style');
+        style.textContent = `@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }`;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
